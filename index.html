@@ -332,7 +332,7 @@ details.myth-more .small{margin-top:6px;white-space:pre-wrap}
           <div class="hint">전체 채팅 기록·서사 그래프·감독 지시·설정이 매 메시지/매 단계마다 이 브라우저에 자동 저장되고, 다음에 열면 자동으로 이어집니다.</div><div class="hint" id="storageInfo"></div>
           <div class="btns"><button class="btn danger" id="btnReset">전체 초기화</button></div>
         </div>
-        <div class="hint" style="text-align:center;margin:6px 0 20px">A 스토리텔러 · B 서사 기록관 · C 클리셰 감시관 · D 시나리오 감독(매 턴 인물 갱신) · E 캐릭터 시트(시작 시)<br>제주 롤플레이 (roleplay-jeju) · 명소·신화 자료 출처는 설정 → 제주 명소 도감 → ⓘ 출처</div>
+        <div class="hint" style="text-align:center;margin:6px 0 20px">A 스토리텔러 · B 서사 기록관 · C 클리셰 감시관 · D 시나리오 감독 · E 캐릭터 관리자<br>제주 롤플레이 (roleplay-jeju) · 명소·신화 자료 출처는 설정 → 제주 명소 도감 → ⓘ 출처</div>
       </div>
     </section>
   </main>
@@ -1495,16 +1495,14 @@ const DIRECTOR_SYS = `당신은 장편 롤플레이의 "시나리오 감독"입�
 - 감시관 경고(severity 2 이상)가 있으면 루프를 깨되 세계관·기존 떡밥과 연결할 것.
 - 주인공(사용자)의 선택권을 빼앗지 말고 세계·NPC 쪽에서 일어나는 일로 지시할 것. 지시는 한 문장, 80자 이내.
 - 최근 대화로 현재 막의 비트가 달성되었으면 beats_done에 비트 번호를, 종료 조건이 충족되었으면 act_complete=true.
-- 줄거리 설계도는 잠겨 있습니다. 원칙적으로 기존 설계도 안에서 이야기를 이끌 것. 플레이어 행동 때문에 현재 막의 종료 조건이 불가능해졌거나 이탈이 여러 턴 지속되는 등 강한 이야기상 이유가 있을 때만 plan_revision_proposal로 "이후 막(현재 막 다음부터)" 수정안을 제안할 것(완료된 막·회수된 복선은 바꿀 수 없음). 제안은 A·B·C·D 4명 중 3명이 찬성해야 반영됩니다. 쿨다운 중이거나 이유가 약하면 null.
+- 줄거리 설계도는 잠겨 있습니다. 원칙적으로 기존 설계도 안에서 이야기를 이끌 것. 플레이어 행동 때문에 현재 막의 종료 조건이 불가능해졌거나 이탈이 여러 턴 지속되는 등 강한 이야기상 이유가 있을 때만 plan_revision_proposal로 "이후 막(현재 막 다음부터)" 수정안을 제안할 것(완료된 막·회수된 복선은 바꿀 수 없음). 제안은 A·B·C·D·E 5명 중 3명이 찬성해야 반영됩니다. 쿨다운 중이거나 이유가 약하면 null.
 - [최근 수정안 부결]이 있으면 기존 설계도로 자연스럽게 되돌아오는 지시를 낼 것.
 - 배경은 제주도·부속섬 한정. [배경 이탈 경보]가 있거나 장면이 제주 밖으로 나가려 하면, 결항·풍랑·전화·회상 등으로 자연스럽게 제주 안으로 되돌리는 지시를 최우선으로 낼 것. 현재 막의 제주 장소와 [장면 후보 장소]를 활용해 실제 제주 공간이 이야기에 쓰이게 할 것. 제주 주민과 지역 사회를 집단적으로 부정적·폐쇄적·악당으로 묘사하지 말 것. 갈등의 원인은 특정 개인이나 외부 요인.
-- 같은 JSON에 이번 턴의 인물 상태 갱신(sheet)을 함께 넣는다. 관계·이번에 드러난 비밀·현재 위치/상태(situation에 한 줄)·새로 등장한 이름 있는 인물만, 바뀐 것만 짧게. locked 항목과 프로프 역할(propp_role)은 바꾸지 말 것. 시트 부분을 못 쓰겠으면 sheet를 생략하되 instruction은 반드시 낼 것.
 출력은 JSON 객체 하나만:
 {"instruction":"다음 턴 비밀 지시 한 문장","status_label":"상태 라벨(예: 서사 안정적 / 긴장 고조 / 반전 이벤트 주입됨 / 떡밥 회수 중 / 설정 교정 / 막 전환) 12자 이내","reason":"이유 한 줄","beat_target":"이번 지시로 밀어붙일 비트",
  "act_progress":{"beats_done":[0],"act_complete":false,"reason":""},
  "foreshadow_updates":[{"index":0,"status":"hinted 또는 paid"}],
- "plan_revision_proposal":null 또는 {"reason":"강한 이유","changes":"무엇이 어떻게 바뀌는지 요약","acts":[{"title":"","goal":"","beats":[""],"turning_point":"","exit":""}]},
- "sheet":{"updates":[{"name":"인물","changes":{"emotion":"","situation":"현재 위치·상태 한 줄","goals":"","secrets":"이번에 드러난 비밀만","relationships":[{"target":"","relation":"","address":""}]},"log":"한 줄"}],"new_characters":[{"name":"","role":"","personality":"","propp_role":""}],"fixed_changes":[{"name":"","remove":"","add":"","reason":""}],"violations":[{"character":"","issue":"시트와 어긋난 점","fix":"바로잡는 방법"}]}}`;
+ "plan_revision_proposal":null 또는 {"reason":"강한 이유","changes":"무엇이 어떻게 바뀌는지 요약","acts":[{"title":"","goal":"","beats":[""],"turning_point":"","exit":""}]}}`;
 
 /* ===================== 그래프 정규화 & 병합 ===================== */
 function normalizeGraph(g, prev) {
@@ -1910,18 +1908,19 @@ const VOTERS = {
   A: { sys: '당신은 장편 롤플레이의 스토리 담당 투표자입니다. 지금까지의 서술·플레이어 선택과 자연스럽게 이어지는지, 주인공의 선택권을 빼앗지 않는지를 기준으로 줄거리 수정안을 심사합니다.' },
   B: { sys: '당신은 장편 롤플레이의 기록 담당 투표자입니다. 이미 일어난 사건·인물 위치·소지품·떡밥 기록과의 일관성을 기준으로 줄거리 수정안을 심사합니다.' },
   C: { sys: '당신은 장편 롤플레이의 비평 담당 투표자입니다. 수정안이 핵심 갈등과 심어 둔 복선을 지키는지, 단순한 편의나 진부한 전개가 아닌지를 기준으로 심사합니다.' },
-  D: { sys: '당신은 장편 롤플레이의 감독 담당 투표자입니다. 수정안이 현재 막의 목표·복선·캐릭터 시트와 맞는지, 설계도를 바꿔야 할 만큼 강한 이유가 있는지를 기준으로 심사합니다. 캐릭터의 고정 사실·성격·관계·비밀과 모순되면 reject. 자신이 낸 제안이라도 느슨하게 통과시키지 말 것.' }
+  D: { sys: '당신은 장편 롤플레이의 감독 담당 투표자입니다. 수정안이 현재 막의 목표·복선과 맞는지, 설계도를 바꿔야 할 만큼 강한 이유가 있는지를 기준으로 심사합니다. 자신이 낸 제안이라도 느슨하게 통과시키지 말 것.' },
+  E: { sys: '당신은 장편 롤플레이의 캐릭터 담당 투표자입니다. 캐릭터 시트의 고정 사실·성격·관계·비밀과 모순되지 않는지를 기준으로 줄거리 수정안을 심사합니다.' }
 };
-const VOTE_RULES = '\n줄거리 설계도는 원칙적으로 잠겨 있으며 아주 드물게만 바뀌어야 합니다. 이야기 흐름상 강한 이유(플레이어 행동으로 현재 막 종료 조건이 불가능해짐, 여러 턴 지속된 이탈 등)가 있고, 과거 사건·캐릭터 시트와 일관되며, 핵심 갈등과 복선을 보존할 때만 approve. 편의를 위한 수정이거나 이야기 무대를 제주 밖으로 옮기는 수정이면 reject. 4명(A·B·C·D) 중 3명 이상이 찬성해야 반영됩니다.\n출력은 JSON 하나만: {"vote":"approve 또는 reject","reason":"한 문장"}';
-/** 감독의 수정 제안에 대해 A·B·C·D 투표 (제안이 있을 때만 호출). 4명 중 3명 찬성이면 적용 */
+const VOTE_RULES = '\n줄거리 설계도는 원칙적으로 잠겨 있으며 아주 드물게만 바뀌어야 합니다. 이야기 흐름상 강한 이유(플레이어 행동으로 현재 막 종료 조건이 불가능해짐, 여러 턴 지속된 이탈 등)가 있고, 과거 사건·캐릭터 시트와 일관되며, 핵심 갈등과 복선을 보존할 때만 approve. 편의를 위한 수정이거나 이야기 무대를 제주 밖으로 옮기는 수정이면 reject. 5명(A·B·C·D·E) 중 3명 이상이 찬성해야 반영됩니다.\n출력은 JSON 하나만: {"vote":"approve 또는 reject","reason":"한 문장"}';
+/** 감독의 수정 제안에 대해 A·B·C·D·E 투표 (제안이 있을 때만 호출). 5명 중 3명 찬성이면 적용 */
 async function runPlanVote(st, { signal, alive, onStatus }) {
   const plan = st.plan, pr = plan.pending;
   if (!pr) return;
   const turn = turnCount();
   const ctx = ['[현재 줄거리 설계도]\n' + planForPrompt(plan, true), '[감독의 수정 제안]\n이유: ' + pr.reason + '\n변경 요약: ' + pr.changes + '\n새 이후 막(' + (pr.from + 1) + '막부터): ' + pr.acts.map((a, i) => (pr.from + i + 1) + '막 ' + a.title + ' — ' + a.goal + proppTag(a) + ksjjTag(a) + ' / 비트: ' + a.beats.map(b => b.text).join(', ')).join(' | '),
     '[지금까지의 요약]\n' + (st.summary || '(없음)'), '[최근 대화]\n' + clip(transcriptText(recentTurns(st.messages, 4)), 5000)];
-  const extra = { A: '[최근 서술·선택]\n' + clip(transcriptText(recentTurns(st.messages, 4)), 4000), B: '[세계 상태]\n' + graphForPrompt(st.graph), C: '[미해결 떡밥]\n' + (openThreadsByAge(st, 8).map(t => t.title + '(' + t.age + '턴째)').join(', ') || '(없음)'), D: '[캐릭터 시트]\n' + sheetForPrompt(st.sheet, { secrets: true, short: true }) + (st.director && st.director.instruction ? '\n[직전 감독 지시]\n' + st.director.instruction : '') };
-  const keys = ['A', 'B', 'C', 'D'];
+  const extra = { A: '[최근 서술·선택]\n' + clip(transcriptText(recentTurns(st.messages, 4)), 4000), B: '[세계 상태]\n' + graphForPrompt(st.graph), C: '[미해결 떡밥]\n' + (openThreadsByAge(st, 8).map(t => t.title + '(' + t.age + '턴째)').join(', ') || '(없음)'), D: (st.director && st.director.instruction ? '[직전 감독 지시]\n' + st.director.instruction : '[직전 감독 지시]\n(없음)'), E: '[캐릭터 시트]\n' + sheetForPrompt(st.sheet, { secrets: true, short: true }) };
+  const keys = ['A', 'B', 'C', 'D', 'E'];
   const results = await Promise.allSettled(keys.map(k => geminiResilient({ model: state.settings.models[k], system: VOTERS[k].sys + VOTE_RULES + proppVoteAddendum(plan) + ksjjVoteAddendum(plan), contents: [{ role: 'user', parts: [{ text: ctx.concat([extra[k]]).join('\n\n') + '\n\n이 수정안에 투표하세요.' }] }], json: true, signal, temperature: 0.2, maxTokens: 1024 }, { signal, forceFallback: true, onStatus })));
   if (!alive()) return;
   if (results.some(r => r.status === 'rejected' && r.reason && r.reason.name === 'AbortError')) return;
@@ -1941,7 +1940,7 @@ async function runPlanVote(st, { signal, alive, onStatus }) {
     const keep = Math.max(pr.from, plan.currentAct + 1);
     plan.acts = plan.acts.slice(0, keep).concat(pr.acts).slice(0, 14);
     plan.acts.forEach((x, i) => { x.status = i < plan.currentAct ? 'done' : i === plan.currentAct ? 'current' : 'pending'; });
-    planLog(plan, turn, '✅ 줄거리 수정안 4명 중 3명 찬성 가결(' + keys.filter(k => votes[k].vote === 'approve').join('·') + '): ' + (pr.reason || ''));
+    planLog(plan, turn, '✅ 줄거리 수정안 5명 중 3명 찬성 가결(' + keys.filter(k => votes[k].vote === 'approve').join('·') + '): ' + (pr.reason || ''));
   } else {
     planLog(plan, turn, '❌ 줄거리 수정안 부결(' + keys.filter(k => votes[k].vote !== 'approve').join('·') + ' 반대) → 기존 설계도로 복귀');
     plan.steerBack = turn;
@@ -2135,7 +2134,7 @@ function applyDirector(st, p, turn) {
     const it = typeof f.index === 'number' ? plan.foreshadow[f.index] : plan.foreshadow.find(x => x.text === asStr(f.text));
     if (it && ['planted', 'hinted', 'paid'].includes(f.status) && it.status !== f.status) { it.status = f.status; it.turn = turn; planLog(plan, turn, '복선 ' + ({ planted: '심음', hinted: '암시', paid: '회수' })[f.status] + ': ' + it.text); }
   }
-  // 줄거리 수정은 '제안'만 가능 → A·B·C·D 4명 중 3명 찬성 투표로만 반영 (쿨다운 적용)
+  // 줄거리 수정은 '제안'만 가능 → A·B·C·D·E 5명 중 3명 찬성 투표로만 반영 (쿨다운 적용)
   const rv = p.plan_revision_proposal || p.plan_revision;
   if (rv && typeof rv === 'object' && asArr(rv.acts).length && plan.acts.length) {
     const cd = proposalCooldownLeft(plan, turn);
@@ -2266,7 +2265,7 @@ async function backgroundPipeline(epoch) {
   const turn = turnCount();
   const endIdx = st.messages.length;
 
-  // ---- B 기록관 (+ 없으면 시트 생성 E / 줄거리 생성) : 병렬 실행. 매 턴 인물 갱신은 D가 담당 ----
+  // ---- B 기록관 + E 캐릭터 관리자 (+ 없으면 시트/줄거리 생성) : 병렬 실행 ----
   const errs = [];
   const runB = async () => {
     const fresh = st.messages.slice(st.recordedUpTo, endIdx);
@@ -2301,10 +2300,10 @@ async function backgroundPipeline(epoch) {
   };
   const runE = async () => {
     if (!st.sheet.characters.length) {
-      // 새 이야기 시작 때 실패했거나 예전 세이브 → 지금까지의 내용으로 시트 생성(설정 단계, 매 턴 갱신 아님)
+      // 새 이야기 시작 때 실패했거나 예전 세이브 → 지금까지의 내용으로 시트 생성
       try { await createSheet(st, { signal, withHistory: st.messages.some(m => !m.hidden), alive, onStatus: msg => setBg('busy', 'E ' + msg) }); }
       catch (e) { if (e.name !== 'AbortError') { st.sheet.status = 'failed'; st.sheet.error = e.message; } throw e; }
-    }
+    } else if (st.sheet.updatedUpTo < endIdx) await runSheetUpdate(st, endIdx, { signal, alive, onStatus: msg => setBg('busy', 'E ' + msg) });
   };
   const runPlan = async () => {
     try { await createPlan(st, { signal, withHistory: st.messages.some(m => !m.hidden), alive, onStatus: msg => setBg('busy', 'D ' + msg) }); }
@@ -2312,7 +2311,7 @@ async function backgroundPipeline(epoch) {
   };
   const tasks = [], labels = [];
   if (st.recordedUpTo < endIdx) { tasks.push(runB()); labels.push('B 기록관'); }
-  if (!st.sheet.characters.length) { tasks.push(runE()); labels.push('E 캐릭터'); }
+  if (!st.sheet.characters.length || st.sheet.updatedUpTo < endIdx) { tasks.push(runE()); labels.push('E 캐릭터'); }
   if (!st.plan.acts.length) { tasks.push(runPlan()); labels.push('줄거리 설계'); }
   if (tasks.length) {
     setBg('busy', labels.join('·') + ' 작업 중…');
@@ -2373,18 +2372,15 @@ async function backgroundPipeline(epoch) {
       '[최근 대화]\n' + clip(transcriptText(recentTurns(st.messages, 3)), 5000),
       '다음 턴의 비밀 지시를 JSON으로 출력하세요.'
     ].filter(Boolean).join('\n\n');
-    const txt = (await geminiResilient({ model: state.settings.models.D, system: DIRECTOR_SYS + proppDirectorAddendum(st) + ksjjDirectorAddendum(st) + proppSheetUpdateAddendum(st), contents: [{ role: 'user', parts: [{ text: prompt }] }], json: true, signal, temperature: 0.8, maxTokens: 6144 }, { signal, forceFallback: true, onStatus: msg => setBg('busy', 'D ' + msg) })).text;
+    const txt = (await geminiResilient({ model: state.settings.models.D, system: DIRECTOR_SYS + proppDirectorAddendum(st) + ksjjDirectorAddendum(st), contents: [{ role: 'user', parts: [{ text: prompt }] }], json: true, signal, temperature: 0.8, maxTokens: 4096 }, { signal, forceFallback: true, onStatus: msg => setBg('busy', 'D ' + msg) })).text;
     if (!alive()) return;
     const p = parseJSONLoose(txt);
-    if (p && typeof p === 'object') {
-      try { if (p.instruction) applyDirector(st, p, turn); } catch (e) { if (e && e.name === 'AbortError') throw e; errs.push('D 지시: ' + (e.message || e)); }
-      applyDirectorSheet(st, p, turn, endIdx);
-    }
+    if (p && p.instruction) applyDirector(st, p, turn);
     save(); renderState(); renderHeader();
   }
-  // ---- 줄거리 수정 제안이 있을 때만: A·B·C·D 투표(4명 중 3명 찬성) ----
+  // ---- 줄거리 수정 제안이 있을 때만: A·B·C·D·E 투표(5명 중 3명 찬성) ----
   if (alive() && st.plan.pending) {
-    setBg('busy', '줄거리 수정안 투표 중 (A·B·C·D)…');
+    setBg('busy', '줄거리 수정안 투표 중 (A·B·C·D·E)…');
     try { await runPlanVote(st, { signal, alive, onStatus: msg => setBg('busy', '투표 ' + msg) }); }
     catch (e) { if (e.name === 'AbortError') throw e; errs.push('투표: ' + (e.message || e)); }
     if (!alive()) return;
@@ -2839,7 +2835,7 @@ function renderChat() {
   if (!st || !st.messages.some(m => !m.hidden)) {
     const pendingOpening = st && st.messages.length && !rt.streaming;
     list.innerHTML = '<div class="empty"><div style="font-size:42px">🏝️</div><h2>제주 롤플레이</h2>' +
-      '<p>모든 이야기는 제주도와 부속섬 안에서 펼쳐집니다. 스토리텔러가 연기하고, 기록관·감시관·감독이 뒤에서 서사와 제주 무대를 관리합니다. 캐릭터 시트는 이야기 시작 때 만들고, 매 턴 인물 상태는 감독이 함께 갱신합니다.</p>' +
+      '<p>모든 이야기는 제주도와 부속섬 안에서 펼쳐집니다. 스토리텔러가 연기하고, 기록관·감시관·감독이 뒤에서 서사와 제주 무대를 관리합니다. 캐릭터 시트는 이야기 시작 때 만들고, 매 턴 캐릭터 관리자(E)가 인물 상태를 갱신합니다.</p>' +
       (apiKey ? '' : '<p class="small">① 설정 탭에서 Gemini API 키를 입력하고<br>② 세계관과 주인공을 정한 뒤 시작하세요</p>') +
       '<div class="btns" style="justify-content:center"><button class="btn primary" id="emptyStart">' + (pendingOpening ? '도입부 생성' : '새 이야기 시작') + '</button>' +
       '<button class="btn" id="emptySettings">설정 열기</button></div>' +
@@ -2927,7 +2923,7 @@ function renderStoryView() {
   const g = st.graph, h = [];
   const unrec = st.messages.length - st.recordedUpTo;
   h.push('<div class="card"><h3>⚙️ 백그라운드 에이전트 <button class="btn sm" id="btnRunBg">지금 실행</button></h3>' +
-    '<div class="small muted">스토리텔러 답변 후 매 턴 B 기록관 → C 감시관 → D 감독(인물 상태 갱신 포함)이 자동 실행됩니다. 캐릭터 시트·줄거리의 최초 생성은 이야기 시작 때 따로 합니다.</div>' +
+    '<div class="small muted">스토리텔러 답변 후 매 턴 B 기록관 + E 캐릭터 관리자(동시) → C 감시관 → D 감독이 자동 실행됩니다.</div>' +
     '<div class="small">그래프 반영: ' + st.recordedUpTo + '/' + st.messages.length + ' 메시지' + (unrec > 0 ? ' <span style="color:var(--warn)">(미반영 ' + unrec + ')</span>' : ' ✅') + '</div>' +
     (st.bgError ? '<div class="small" style="color:var(--bad);margin-top:6px">⚠️ ' + esc(st.bgError) + '</div>' : '') + '</div>');
   h.push(mapCardHtml(st));
@@ -3087,7 +3083,7 @@ function renderPlanView() {
     };
     return;
   }
-  h.push('<div class="card"><h3>📖 줄거리 설계도' + (p.acts.length ? ' <span class="sub">🔒 잠김 · 4명 중 3명 찬성으로 수정</span>' : '') + '</h3>' + (p.acts.length ?
+  h.push('<div class="card"><h3>📖 줄거리 설계도' + (p.acts.length ? ' <span class="sub">🔒 잠김 · 5명 중 3명 찬성으로 수정</span>' : '') + '</h3>' + (p.acts.length ?
     '<div class="kv small"><b>로그라인</b><span>' + esc(p.logline) + '</span><b>핵심 갈등</b><span>' + esc(p.conflict) + '</span><b>중심 질문</b><span>' + esc(p.question) + '</span>' +
     '<b>결말 방향</b><span class="spoiler' + (planSpoiler ? ' show' : '') + '" data-psp="1">' + esc(p.ending || '—') + '</span></div>'
     : '<div class="small muted">' + (p.status === 'failed' ? '생성에 실패했습니다. 다음 백그라운드 실행 때 다시 시도하거나 아래 버튼을 누르세요.' : '아직 설계도가 없습니다.') + '</div>') +
@@ -3112,7 +3108,7 @@ function renderPlanView() {
     const t = turnCount(), cd = proposalCooldownLeft(p, t), props = (p.proposals || []).slice().reverse();
     const vname = { B: 'B 기록관', C: 'C 감시관', E: 'E 캐릭터' };
     h.push('<div class="card"><h3>🗳️ 줄거리 수정 제안·투표 <span class="sub">' + (cd > 0 ? '쿨다운 ' + cd + '턴' : '제안 가능') + '</span></h3>' +
-      '<div class="small muted">설계도는 잠겨 있습니다. 감독(D)이 강한 이유로 수정안을 내면 A·B·C·D가 투표하고, 4명 중 3명이 찬성해야 이후 막이 바뀝니다(완료된 막·회수된 복선은 불변). 사용자가 직접 편집하면 투표 없이 바로 반영됩니다.</div>' +
+      '<div class="small muted">설계도는 잠겨 있습니다. 감독(D)이 강한 이유로 수정안을 내면 A·B·C·D·E가 투표하고, 5명 중 3명이 찬성해야 이후 막이 바뀝니다(완료된 막·회수된 복선은 불변). 사용자가 직접 편집하면 투표 없이 바로 반영됩니다.</div>' +
       (p.pending ? '<div class="small" style="margin-top:6px;color:var(--warn)">⏳ 투표 대기 중인 제안 (T' + p.pending.turn + '): ' + esc(p.pending.reason) + '</div>' : '') +
       (props.length ? props.map(x => '<div class="act' + (x.result === 'approved' ? '' : ' done') + '"><div class="small"><span class="badge ' + (x.result === 'approved' ? 'resolved' : 'open') + '">' + (x.result === 'approved' ? '가결' : '부결') + '</span> T' + x.turn + ' · ' + (x.from + 1) + '막 이후 수정안</div>' +
         '<div class="small">이유: ' + esc(x.reason) + (x.changes ? '<br>변경: ' + esc(x.changes) : '') + '</div>' +
