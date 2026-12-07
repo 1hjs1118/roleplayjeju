@@ -266,16 +266,18 @@ details.myth-more .small{margin-top:6px;white-space:pre-wrap}
 
         <div class="card">
           <h3>🤖 에이전트 모델</h3>
+          <div class="hint small">무료 티어 권장: A 스토리텔러 = gemini-3.6-flash (표현력), B·C·D·E = gemini-3.5-flash-lite (분석·추출, RPD 절약). 혼잡 시 자동 전환을 켜 두세요.</div>
           <div id="modelFields"></div>
-          <div class="switch"><span>빠른 응답 모드 <span class="muted small">(사고 최소화 · 첫 응답 빠르게, 권장)</span></span><input type="checkbox" id="fastMode"></div>
-          <div class="switch"><span>혼잡 시 가벼운 모델로 자동 전환 <span class="muted small">(503 등 재시도 실패 시)</span></span><input type="checkbox" id="autoFallback"></div>
+          <div class="switch"><span>빠른 응답 모드 <span class="muted small">(사고 최소화 · 첫 응답 빠르게 · 토큰 절약, 무료 티어 권장. 복잡한 추리 장르는 끄기)</span></span><input type="checkbox" id="fastMode"></div>
+          <div class="switch"><span>혼잡 시 가벼운 모델로 자동 전환 <span class="muted small">(429·503 시 하위 모델로 우회, 무료 티어 필수 권장)</span></span><input type="checkbox" id="autoFallback"></div>
           <div class="switch"><span>안전 필터 완화 <span class="muted small">(높은 위험만 차단)</span></span><input type="checkbox" id="relaxSafety"></div>
           <div class="switch"><span>장르별 창의성 자동 <span class="muted small">(장르에 맞는 temperature. 끄면 직접 지정)</span></span><input type="checkbox" id="tempAuto"></div>
           <label class="f">스토리텔러 창의성(temperature): <span id="tempVal"></span></label>
           <input type="range" id="temperature" min="0" max="2" step="0.05" style="width:100%">
           <div class="hint small" id="tempHint"></div>
-          <label class="f">원문으로 보낼 최근 턴 수 (그 이전은 요약으로 대체)</label>
+          <label class="f">원문으로 보낼 최근 턴 수 (그 이전은 요약으로 대체 · 무료 티어는 6~10 권장)</label>
           <input type="number" id="historyTurns" min="4" max="60" step="1">
+          <div class="hint small">턴이 길어질수록 입력 토큰이 늘어납니다. 최근 6~10턴만 원문으로 유지하면 분당 토큰 한도(TPM)에 덜 걸립니다.</div>
         </div>
 
         <div class="card">
@@ -369,11 +371,11 @@ const FALLBACK_ORDER = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8
 let MODELS_LOADED = false;   // 연결 테스트로 실제 사용 가능 목록을 받았는지
 let MODEL_OPTIONS = DEFAULT_MODEL_OPTIONS.slice();   // 연결 테스트 후 내 키로 쓸 수 있는 모델 목록으로 교체됨
 const AGENTS = {
-  A: { name: '스토리텔러', desc: '메인 배우 · 기본은 가장 빠른 lite', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] },
-  B: { name: '서사 기록관', desc: '지식 그래프 · JSON', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] },
-  C: { name: '클리셰 감시관', desc: '루프/클리셰 감지 · JSON', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] },
-  D: { name: '시나리오 감독', desc: '다음 턴 비밀 지시 · 줄거리 설계/진행', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] },
-  E: { name: '캐릭터 설정 관리자', desc: '캐릭터 시트 생성·갱신 · 위반 감지', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] }
+  A: { name: '스토리텔러', desc: '메인 배우 · 표현력 좋은 3.6 Flash 권장', def: 'gemini-3.6-flash', prefer: ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'] },
+  B: { name: '서사 기록관', desc: '지식 그래프 · JSON · 3.5 Flash-Lite 권장', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] },
+  C: { name: '클리셰 감시관', desc: '루프/클리셰 감지 · JSON · 3.5 Flash-Lite 권장', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] },
+  D: { name: '시나리오 감독', desc: '다음 턴 비밀 지시 · 줄거리 설계/진행 · 3.5 Flash-Lite 권장', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] },
+  E: { name: '캐릭터 설정 관리자', desc: '캐릭터 시트 생성·갱신 · 위반 감지 · 3.5 Flash-Lite 권장', def: 'gemini-3.5-flash-lite', prefer: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] }
 };
 const MAX_EVENTS = 60;
 const SUMMARY_MAX = 2500;
@@ -391,8 +393,8 @@ const PRESETS = {
 const STYLE_WEBNOVEL = '웹소설 문체: 한두 문장짜리 짧고 힘 있는 문단과 잦은 줄바꿈, 생생한 대사 위주, 인물의 속마음 독백(*기울임*)을 섞고, 읽기 쉬운 현대 한국어로 빠른 템포를 유지하며, 매 답변 끝은 다음이 궁금해지는 클리프행어로 끊기';
 const STYLE_OLD = { '소설체 3인칭, 감각적 묘사와 생생한 대사를 균형 있게': 1, '웹소설 스타일, 짧은 문단과 빠른 템포, 강렬한 대사': 1, '문학적이고 절제된 문장, 분위기와 내면 묘사 중심': 0 };
 const DEFAULT_SETTINGS = {
-  models: { A: 'gemini-3.5-flash-lite', B: 'gemini-3.5-flash-lite', C: 'gemini-3.5-flash-lite', D: 'gemini-3.5-flash-lite', E: 'gemini-3.5-flash-lite' },
-  modelsMigrated: 3,
+  models: { A: 'gemini-3.6-flash', B: 'gemini-3.5-flash-lite', C: 'gemini-3.5-flash-lite', D: 'gemini-3.5-flash-lite', E: 'gemini-3.5-flash-lite' },
+  modelsMigrated: 4,
   autoFallback: true,
   theme: '추리',
   world: PRESETS['추리'],
@@ -406,7 +408,7 @@ const DEFAULT_SETTINGS = {
   temperature: 1.0,
   tempMode: 'auto',
   tempMigrated: 1,
-  historyTurns: 20,
+  historyTurns: 8,
   fastMode: true,
   relaxSafety: true,
   castInterview: true,
@@ -489,7 +491,11 @@ function mergeSettings(src) {
     s.fastMode = true;
     s.autoFallback = true;
   }
-  s.modelsMigrated = 3;
+  // 마이그레이션 v4(1회): A 스토리텔러만 표현력 좋은 3.6-flash로 (B~E는 lite 유지, 무료 티어 RPD 절약)
+  if (!src || !(src.modelsMigrated >= 4)) {
+    s.models.A = 'gemini-3.6-flash';
+  }
+  s.modelsMigrated = 4;
   // 문체 마이그레이션(1회): 값이 없거나 예전 기본값(소설체)·예전 웹소설이면 새 웹소설 문체로. 이후 사용자가 바꾼 값은 유지
   if (!src || !(src.styleMigrated >= 1)) {
     if (!src || !src.stylePreset || STYLE_OLD[src.stylePreset] === 1) s.stylePreset = STYLE_WEBNOVEL;
@@ -1274,7 +1280,7 @@ function koError(status, apiMsg) {
   }
   if (status === 401 || status === 403) return '권한이 없습니다(' + status + '). API 키가 유효한지, Generative Language API가 활성화되어 있는지 확인하세요. ' + clip(m, 120);
   if (status === 404) return '이 API 키로는 해당 모델을 쓸 수 없습니다(404). 모델이 지원 종료되었거나 이름이 바뀌었을 수 있어요. 설정 탭에서 "연결 테스트"를 눌러 사용 가능한 모델 목록을 새로 불러오세요. ' + clip(m, 100);
-  if (status === 429) return '요청 한도를 초과했습니다(429). 잠시 후 다시 시도하거나, 무료 티어라면 스토리텔러 모델을 더 가벼운 모델(예: gemini-3.5-flash-lite)로 바꿔 보세요.';
+  if (status === 429) return '요청 한도를 초과했습니다(429). 잠시 후 다시 시도하세요. 무료 티어라면 A는 3.6-flash, B~E는 3.5-flash-lite로 두고 최근 턴 수를 줄이면 한도를 아끼기 쉽습니다.';
   if (status >= 500) return 'Gemini 서버 오류(' + status + '). 서버가 혼잡합니다. 잠시 후 다시 시도하세요.';
   return '알 수 없는 오류(' + status + '): ' + clip(m, 160);
 }
@@ -2794,7 +2800,7 @@ async function runStoryteller() {
     st.messages.push(m);
     st.director.consumed = true; st.hcNote = null;
     save(); renderChat(); renderHeader();
-    scheduleBackground();   // 매 턴 B→C→D 실행 (A 응답 후)
+    scheduleBackground();   // B/E 필요 시 + C(3턴) + D(2턴) 실행 (A 응답 후)
   };
   try {
     const r = await geminiResilient({
@@ -2829,7 +2835,7 @@ async function runStoryteller() {
   }
 }
 
-/* ===================== 백그라운드: B 기록관 → C 감시관 → D 감독 ===================== */
+/* ===================== 백그라운드: B 기록관 + E 캐릭터 (필요 시 병렬) → C 감시관(2~3턴마다) → D 감독(2턴마다) ===================== */
 // 동시 실행 방지: 실행 중 새 턴이 오면 pending 표시 후 끝나는 즉시 한 번 더 실행.
 // 기록관은 recordedUpTo 이후의 "모든" 미반영 메시지를 처리하므로 겹친 턴도 빠짐없이 그래프에 반영됨.
 function scheduleBackground() {
@@ -2943,64 +2949,68 @@ async function backgroundPipeline(epoch) {
     save(); renderState(); updateControls();
   }
 
-  // ---- C: 클리셰 감시관 ----
-  if (!alive()) return;
-  setBg('busy', 'C 감시관 점검 중…');
-  {
-    const prompt = [
-      '[이야기 요약]\n' + (st.summary || '(없음)'),
-      '[지식 그래프]\n' + graphForPrompt(st.graph),
-      st.plan.acts.length ? '[줄거리 설계도 - 현재 막]\n' + planForPrompt(st.plan, false) : '',
-      '[배경 규칙]\n' + JEJU_RULE + (curPlaceText(st) ? '\n현재 위치: ' + curPlaceText(st) : '') + (offIslandAlarm(st) ? '\n' + offIslandAlarm(st) : ''),
-      '[미해결 떡밥(오래된 순)]\n' + (openThreadsByAge(st, 6).map(t => t.title + ' (' + t.age + '턴째)').join('\n') || '(없음)'),
-      '[최근 대화(최대 10턴)]\n' + clip(transcriptText(recentTurns(st.messages, 10)), 12000),
-      hcCBlock(st),
-      '서사 루프/클리셰/단발성 여부를 평가해 JSON으로 출력하세요.'
-    ].join('\n\n');
-    const txt = (await geminiResilient({ model: state.settings.models.C, system: CLICHE_SYS + clicheAddendum(st) + hcClicheAddendum(st), contents: [{ role: 'user', parts: [{ text: prompt }] }], json: true, signal, temperature: TEMP_C, maxTokens: 4096 }, { signal, forceFallback: true, onStatus: msg => setBg('busy', 'C ' + msg) })).text;
-    if (!alive()) return;
-    const p = parseJSONLoose(txt);
-    if (p && typeof p === 'object') {
-      st.cliche = {
-        loop_detected: p.loop_detected === true || p.loop_detected === 'true',
-        cliches: asArr(p.cliches).map(c => typeof c === 'string' ? { type: c, evidence: '' } : { type: asStr(c && c.type), evidence: asStr(c && c.evidence) }).filter(c => c.type).slice(0, 8),
-        severity: Math.round(clampNum(p.severity, 0, 3, 0)),
-        advice: asStr(p.advice), turn
-      };
-      hcApplyCliche(st, p);
+  // ---- C: 클리셰 감시관 (3턴마다, 또는 첫 턴·이전 심각도 높을 때. RPM 방어) ----
+  const shouldRunC = alive() && (!st.cliche || turn <= 1 || turn % 3 === 0 || (st.cliche.severity || 0) >= 2);
+  if (shouldRunC) {
+    setBg('busy', 'C 감시관 점검 중…');
+    {
+      const prompt = [
+        '[이야기 요약]\n' + (st.summary || '(없음)'),
+        '[지식 그래프]\n' + graphForPrompt(st.graph),
+        st.plan.acts.length ? '[줄거리 설계도 - 현재 막]\n' + planForPrompt(st.plan, false) : '',
+        '[배경 규칙]\n' + JEJU_RULE + (curPlaceText(st) ? '\n현재 위치: ' + curPlaceText(st) : '') + (offIslandAlarm(st) ? '\n' + offIslandAlarm(st) : ''),
+        '[미해결 떡밥(오래된 순)]\n' + (openThreadsByAge(st, 6).map(t => t.title + ' (' + t.age + '턴째)').join('\n') || '(없음)'),
+        '[최근 대화(최대 10턴)]\n' + clip(transcriptText(recentTurns(st.messages, 10)), 12000),
+        hcCBlock(st),
+        '서사 루프/클리셰/단발성 여부를 평가해 JSON으로 출력하세요.'
+      ].join('\n\n');
+      const txt = (await geminiResilient({ model: state.settings.models.C, system: CLICHE_SYS + clicheAddendum(st) + hcClicheAddendum(st), contents: [{ role: 'user', parts: [{ text: prompt }] }], json: true, signal, temperature: TEMP_C, maxTokens: 4096 }, { signal, forceFallback: true, onStatus: msg => setBg('busy', 'C ' + msg) })).text;
+      if (!alive()) return;
+      const p = parseJSONLoose(txt);
+      if (p && typeof p === 'object') {
+        st.cliche = {
+          loop_detected: p.loop_detected === true || p.loop_detected === 'true',
+          cliches: asArr(p.cliches).map(c => typeof c === 'string' ? { type: c, evidence: '' } : { type: asStr(c && c.type), evidence: asStr(c && c.evidence) }).filter(c => c.type).slice(0, 8),
+          severity: Math.round(clampNum(p.severity, 0, 3, 0)),
+          advice: asStr(p.advice), turn
+        };
+        hcApplyCliche(st, p);
+      }
+      save(); renderState();
     }
-    save(); renderState();
   }
 
-  // ---- D: 감독 ----
-  if (!alive()) return;
-  setBg('busy', 'D 감독 구상 중…');
-  {
-    const prompt = [
-      '[세계관]\n' + clip(setup().world, 1500),
-      '[이야기 요약]\n' + (st.summary || '(없음)'),
-      '[지식 그래프]\n' + graphForPrompt(st.graph),
-      st.plan.acts.length ? '[줄거리 설계도]\n' + planForPrompt(st.plan, true) : '[줄거리 설계도]\n(아직 없음)',
-      proppProgressText(st),
-      ksjjProgressText(st),
-      hcDirectorBlock(st),
-      '[미해결 떡밥(오래된 순, 나이=방치된 턴 수)]\n' + (openThreadsByAge(st, 6).map(t => t.title + ' (' + t.age + '턴째)').join('\n') || '(없음)'),
-      st.sheet.characters.length ? '[캐릭터 시트 요약]\n' + sheetForPrompt(st.sheet, { short: true, secrets: true }) : '',
-      '[줄거리 수정 제안 가능 여부]\n' + (proposalCooldownLeft(st.plan, turn) > 0 ? '불가 (쿨다운 ' + proposalCooldownLeft(st.plan, turn) + '턴 남음) — plan_revision_proposal은 null' : '가능 (강한 이유가 있을 때만)') + (st.plan.steerBack != null && turn - st.plan.steerBack <= 3 ? '\n[최근 수정안 부결] T' + st.plan.steerBack + ' — 기존 설계도로 복귀시킬 것' : ''),
-      '[제주 무대]\n현재 위치: ' + (curPlaceText(st) || '(미정)') + '\n이번 막의 장소: ' + (placeNameList(actPlaceIds(currentAct(st.plan))) || '(없음)') + '\n장면 후보 장소: ' + placeNameList(pickPlacesForTurn(st, 6)) + (offIslandAlarm(st) ? '\n[배경 이탈 경보] ' + offIslandAlarm(st) : ''),
-      '[말투 규칙]\n' + KO_STD_RULE,
-      isMyth() ? '[본풀이 자료]\n' + MYTH_RULE + '\n' + mythBlockForTurn(st) : '',
-      '[캐릭터 설정 위반 보고]\n' + (st.violations && st.violations.items.length ? st.violations.items.map(v => v.character + ': ' + v.issue + ' → ' + v.fix).join('\n') : '(없음)'),
-      '[클리셰 감시관 보고]\n' + JSON.stringify(st.cliche || { severity: 0, advice: '보고 없음' }),
-      '[직전 지시]\n' + (st.director.instruction || '(없음)'),
-      '[최근 대화]\n' + clip(transcriptText(recentTurns(st.messages, 3)), 5000),
-      '다음 턴의 비밀 지시를 JSON으로 출력하세요.'
-    ].filter(Boolean).join('\n\n');
-    const txt = (await geminiResilient({ model: state.settings.models.D, system: DIRECTOR_SYS + proppDirectorAddendum(st) + ksjjDirectorAddendum(st) + hcDirectorAddendum(st), contents: [{ role: 'user', parts: [{ text: prompt }] }], json: true, signal, temperature: tempD(), maxTokens: 4096 }, { signal, forceFallback: true, onStatus: msg => setBg('busy', 'D ' + msg) })).text;
-    if (!alive()) return;
-    const p = parseJSONLoose(txt);
-    if (p && p.instruction) { applyDirector(st, p, turn); hcApplyDirector(st, p, turn); }
-    save(); renderState(); renderHeader();
+  // ---- D: 감독 (2턴마다, 또는 첫 턴·심각도 높을 때·지시가 없을 때. RPM 방어) ----
+  const shouldRunD = alive() && (!st.director || !st.director.instruction || turn <= 1 || turn % 2 === 0 || (st.cliche && (st.cliche.severity || 0) >= 2));
+  if (shouldRunD) {
+    setBg('busy', 'D 감독 구상 중…');
+    {
+      const prompt = [
+        '[세계관]\n' + clip(setup().world, 1500),
+        '[이야기 요약]\n' + (st.summary || '(없음)'),
+        '[지식 그래프]\n' + graphForPrompt(st.graph),
+        st.plan.acts.length ? '[줄거리 설계도]\n' + planForPrompt(st.plan, true) : '[줄거리 설계도]\n(아직 없음)',
+        proppProgressText(st),
+        ksjjProgressText(st),
+        hcDirectorBlock(st),
+        '[미해결 떡밥(오래된 순, 나이=방치된 턴 수)]\n' + (openThreadsByAge(st, 6).map(t => t.title + ' (' + t.age + '턴째)').join('\n') || '(없음)'),
+        st.sheet.characters.length ? '[캐릭터 시트 요약]\n' + sheetForPrompt(st.sheet, { short: true, secrets: true }) : '',
+        '[줄거리 수정 제안 가능 여부]\n' + (proposalCooldownLeft(st.plan, turn) > 0 ? '불가 (쿨다운 ' + proposalCooldownLeft(st.plan, turn) + '턴 남음) — plan_revision_proposal은 null' : '가능 (강한 이유가 있을 때만)') + (st.plan.steerBack != null && turn - st.plan.steerBack <= 3 ? '\n[최근 수정안 부결] T' + st.plan.steerBack + ' — 기존 설계도로 복귀시킬 것' : ''),
+        '[제주 무대]\n현재 위치: ' + (curPlaceText(st) || '(미정)') + '\n이번 막의 장소: ' + (placeNameList(actPlaceIds(currentAct(st.plan))) || '(없음)') + '\n장면 후보 장소: ' + placeNameList(pickPlacesForTurn(st, 6)) + (offIslandAlarm(st) ? '\n[배경 이탈 경보] ' + offIslandAlarm(st) : ''),
+        '[말투 규칙]\n' + KO_STD_RULE,
+        isMyth() ? '[본풀이 자료]\n' + MYTH_RULE + '\n' + mythBlockForTurn(st) : '',
+        '[캐릭터 설정 위반 보고]\n' + (st.violations && st.violations.items.length ? st.violations.items.map(v => v.character + ': ' + v.issue + ' → ' + v.fix).join('\n') : '(없음)'),
+        '[클리셰 감시관 보고]\n' + JSON.stringify(st.cliche || { severity: 0, advice: '보고 없음' }),
+        '[직전 지시]\n' + (st.director.instruction || '(없음)'),
+        '[최근 대화]\n' + clip(transcriptText(recentTurns(st.messages, 3)), 5000),
+        '다음 턴의 비밀 지시를 JSON으로 출력하세요.'
+      ].filter(Boolean).join('\n\n');
+      const txt = (await geminiResilient({ model: state.settings.models.D, system: DIRECTOR_SYS + proppDirectorAddendum(st) + ksjjDirectorAddendum(st) + hcDirectorAddendum(st), contents: [{ role: 'user', parts: [{ text: prompt }] }], json: true, signal, temperature: tempD(), maxTokens: 4096 }, { signal, forceFallback: true, onStatus: msg => setBg('busy', 'D ' + msg) })).text;
+      if (!alive()) return;
+      const p = parseJSONLoose(txt);
+      if (p && p.instruction) { applyDirector(st, p, turn); hcApplyDirector(st, p, turn); }
+      save(); renderState(); renderHeader();
+    }
   }
   // ---- 줄거리 수정 제안이 있을 때만: A·B·C·D·E 투표(5명 중 3명 찬성) ----
   if (alive() && st.plan.pending) {
@@ -3549,7 +3559,7 @@ function renderStoryView() {
   const g = st.graph, h = [];
   const unrec = st.messages.length - st.recordedUpTo;
   h.push('<div class="card"><h3>⚙️ 백그라운드 에이전트 <button class="btn sm" id="btnRunBg">지금 실행</button></h3>' +
-    '<div class="small muted">스토리텔러 답변 후 매 턴 B 기록관 + E 캐릭터 관리자(동시) → C 감시관 → D 감독이 자동 실행됩니다.</div>' +
+    '<div class="small muted">스토리텔러 답변 후 B 기록관 + E 캐릭터 관리자(필요 시 동시) → C 감시관(3턴마다) → D 감독(2턴마다)이 자동 실행됩니다. 무료 티어 RPM 방어용.</div>' +
     '<div class="small">그래프 반영: ' + st.recordedUpTo + '/' + st.messages.length + ' 메시지' + (unrec > 0 ? ' <span style="color:var(--warn)">(미반영 ' + unrec + ')</span>' : ' ✅') + '</div>' +
     (st.bgError ? '<div class="small" style="color:var(--bad);margin-top:6px">⚠️ ' + esc(st.bgError) + '</div>' : '') + '</div>');
   if (hcOn(st)) h.push(hcCard(st));
