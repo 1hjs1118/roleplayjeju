@@ -313,6 +313,7 @@ const MAX_EVENTS = 60;
 const SUMMARY_MAX = 2500;
 
 const PRESETS = {
+  '추리': '서울 한남동의 고급 빌라. 유명한 미술 수집가가 자신의 생일 파티 도중 서재에서 숨진 채 발견된다. 초대받은 손님은 열두 명뿐이고, 경찰이 도착하기 전 문이 잠겨 있다. 범인은 그중 한 사람이며, 모두가 무언가를 숨기고 있다. 주인공은 파티에 초대받은 형사 또는 탐정으로, 단서를 모으고 알리바이를 검증하며 진실을 밝혀야 한다. 무대: 빌라 서재·응접실·테라스, 인근 골목의 작은 카페. 분위기: 고전 클로즈드 서클 미스터리, 정교한 단서와 반전, 추리의 재미.',
   '판타지': '검과 마법의 대륙 "에르실". 300년을 이어온 아르덴 제국은 황제의 병환으로 흔들리고, 마탑과 교단, 북부 영주들이 권력을 노린다. 마법은 "정령석"을 매개로만 쓸 수 있으며 정령석 광산은 점점 고갈되고 있다. 국경 숲에서는 사라졌던 고대 종족의 흔적이 다시 발견되고 있다. 분위기: 장엄하면서도 음모가 도사리는 정치 판타지.',
   '현대 스릴러': '현재의 서울. 한강 변에서 조용히 가게를 꾸리며 살던 주인공에게, 오래전 손을 뗐던 일의 흔적이 되살아난다. 가까운 사람이 인천국제공항에서 사라져 연락이 끊겼고, 범인은 비교적 일찍 드러난다—특정 밀수 조직의 우두머리와 그와 결탁한 외부 세력이다. 서울과 인천을 오가며(두 공간, 숨겨진 신원), 주인공은 예전에 익힌 기술로 시간을 다투어 구출하고, 암묵적 규칙을 가진 지하 세계에 다시 끌려 들어가 추적당하면서도 추격을 멈추지 않는다. 폭력은 절제하되 대치는 점차 커지고, 누군가를 지키려는 선택이 이야기를 이끈다. 무대: 인천국제공항, 경인항, 한강 둔치, 을지로와 용산. 분위기: 일상처럼 열리지만 곧 명확한 퀘스트(구출·음모 저지)로 훅이 걸린다.',
   'SF': '2189년, 목성 궤도의 거대 정거장 "칼리스토 링". 지구 연합과 외행성 노동자 조합 사이에 냉전이 이어지고 있다. 정거장의 관리 AI "MIRA"가 최근 원인 불명의 오작동을 일으키고, 화물칸에서 정체불명의 생체 신호가 감지되었다. 기술: 초광속 없음, 인공 중력 링, 신경 인터페이스. 분위기: 하드 SF 미스터리.',
@@ -329,12 +330,12 @@ const DEFAULT_SETTINGS = {
   models: { A: 'gemini-3.6-flash', B: 'gemini-3.5-flash-lite', C: 'gemini-3.5-flash-lite', D: 'gemini-3.5-flash-lite', E: 'gemini-3.5-flash-lite' },
   modelsMigrated: 4,
   autoFallback: true,
-  theme: '현대 스릴러',
-  world: PRESETS['현대 스릴러'],
+  theme: '추리',
+  world: PRESETS['추리'],
   protagonist: '',
   stylePreset: STYLE_WEBNOVEL,
   styleMigrated: 1,
-  genreMigrated: 1,        // 기본 장르를 현대 스릴러로 바꾼 1회성 마이그레이션 완료 표시
+  genreMigrated: 2,        // 기본 장르를 추리로 바꾼 마이그레이션 완료 표시
   playMode: 'choice',
   styleExtra: '',
   length: 'medium',
@@ -430,13 +431,13 @@ function mergeSettings(src) {
   s.styleMigrated = 1;
   if (!src || !src.playModeMigrated) s.playMode = 'choice';
   s.playModeMigrated = 1;
-  // 장르 마이그레이션(1회): 기본 장르를 현대 스릴러로. 직접 쓴(프리셋이 아닌) 세계관은 그대로 두고, 이후 사용자가 바꾼 장르는 유지
-  if (!src || !src.genreMigrated) {
+  // 장르 마이그레이션(1회): 기본 장르를 추리로. 직접 쓴(프리셋이 아닌) 세계관은 그대로 두고, 이후 사용자가 바꾼 장르는 유지
+  if (!src || !(src.genreMigrated >= 2)) {
     const w = String((src && src.world) || '');
-    s.theme = '현대 스릴러';
-    if (!w.trim() || Object.values(PRESETS).includes(w)) s.world = PRESETS['현대 스릴러'];
+    s.theme = '추리';
+    if (!w.trim() || Object.values(PRESETS).includes(w) || w === PRESETS['현대 스릴러']) s.world = PRESETS['추리'];
   }
-  s.genreMigrated = 1;
+  s.genreMigrated = 2;
   if (s.playMode !== 'free') s.playMode = 'choice';
   if (!src || !src.tempMigrated) {
     const n = Number(src && src.temperature);
